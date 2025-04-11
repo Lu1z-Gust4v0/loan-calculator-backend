@@ -1,7 +1,11 @@
 package com.example.loan_calculator.domain.simulation
 
+import java.math.BigDecimal
+
 
 data class SimulationParams(
-    val number1: Int,
-    val number2: Int
+    val principal: BigDecimal,
+    val interestRate: BigDecimal,
+    val periodType: PeriodType,
+    val timePeriod: Int,
 )
