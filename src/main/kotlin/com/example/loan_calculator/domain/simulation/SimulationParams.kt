@@ -6,6 +6,6 @@ import java.math.BigDecimal
 data class SimulationParams(
     val principal: BigDecimal,
     val interestRate: BigDecimal,
-    val periodType: PeriodType,
-    val timePeriod: Int,
+    val termType: TermType,
+    val term: Int,
 )

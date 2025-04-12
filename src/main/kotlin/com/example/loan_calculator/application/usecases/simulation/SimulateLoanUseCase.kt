@@ -1,10 +1,10 @@
 package com.example.loan_calculator.application.usecases.simulation
 
 import com.example.loan_calculator.domain.simulation.Installment
-import com.example.loan_calculator.domain.simulation.PeriodType.MONTHLY
-import com.example.loan_calculator.domain.simulation.PeriodType.YEARLY
 import com.example.loan_calculator.domain.simulation.Simulation
 import com.example.loan_calculator.domain.simulation.SimulationParams
+import com.example.loan_calculator.domain.simulation.TermType.MONTHLY
+import com.example.loan_calculator.domain.simulation.TermType.YEARLY
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode.HALF_EVEN
@@ -12,24 +12,24 @@ import java.math.RoundingMode.HALF_EVEN
 @Service
 class SimulateLoanUseCase {
     fun perform(params: SimulationParams): Simulation {
-        val (principal, interestRate, periodType, timePeriod) = params
+        val (principal, interestRate, termType, term) = params
 
-        val (periodInMonths, monthlyInterestRate) = when (periodType) {
-            MONTHLY -> Pair(timePeriod, interestRate)
+        val (termInMonths, monthlyInterestRate) = when (termType) {
+            MONTHLY -> Pair(term, interestRate)
             YEARLY -> Pair(
-                timePeriod * YEARLY.periodInMonths,
-                interestRate / YEARLY.periodInMonths.toBigDecimal()
+                term * YEARLY.termInMonths,
+                interestRate / YEARLY.termInMonths.toBigDecimal()
             )
         }
 
         val monthlyInstallmentAmount =
-            calculateMonthlyInstallmentAmount(principal, monthlyInterestRate, periodInMonths)
+            calculateMonthlyInstallmentAmount(principal, monthlyInterestRate, termInMonths)
 
         val installments =
-            calculateInstallments(principal, monthlyInterestRate, monthlyInstallmentAmount, periodInMonths)
+            calculateInstallments(principal, monthlyInterestRate, monthlyInstallmentAmount, termInMonths)
 
         return Simulation(
-            totalPaymentAmount = (monthlyInstallmentAmount * periodInMonths.toBigDecimal()).setScale(4, HALF_EVEN),
+            totalPaymentAmount = (monthlyInstallmentAmount * termInMonths.toBigDecimal()).setScale(4, HALF_EVEN),
             installments = installments
         )
     }
@@ -37,9 +37,9 @@ class SimulateLoanUseCase {
     private fun calculateMonthlyInstallmentAmount(
         principal: BigDecimal,
         monthlyRate: BigDecimal,
-        periodInMonths: Int,
+        termInMonths: Int,
     ): BigDecimal {
-        val interestPlusOnePowerPeriod = (BigDecimal.ONE + monthlyRate).pow(periodInMonths)
+        val interestPlusOnePowerPeriod = (BigDecimal.ONE + monthlyRate).pow(termInMonths)
         val numerator = monthlyRate * interestPlusOnePowerPeriod
         val denominator = interestPlusOnePowerPeriod - BigDecimal.ONE
 
@@ -50,11 +50,11 @@ class SimulateLoanUseCase {
         principal: BigDecimal,
         monthlyRate: BigDecimal,
         monthlyPayment: BigDecimal,
-        periodInMonths: Int,
+        termInMonths: Int,
     ): List<Installment> {
         return buildList {
             var currentPrincipal = principal
-            for (index in 1..periodInMonths) {
+            for (index in 1..termInMonths) {
                 val interestAmount = (currentPrincipal * monthlyRate).setScale(4, HALF_EVEN)
                 val principalDeduction = (monthlyPayment - interestAmount).setScale(4, HALF_EVEN)
 
