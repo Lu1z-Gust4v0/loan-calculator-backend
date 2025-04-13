@@ -11,8 +11,8 @@ data class SimulateLoanRequest(
     val termType: TermType,
 ) {
     fun toDomain() = SimulationParams(
-        principal = principal,
-        interestRate = interestRate,
+        principal = principal.setScale(4),
+        interestRate = interestRate.setScale(4),
         termType = termType,
         term = term,
     )
