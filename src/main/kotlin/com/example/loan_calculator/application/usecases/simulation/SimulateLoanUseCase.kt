@@ -38,7 +38,7 @@ class SimulateLoanUseCase {
         val numerator = monthlyRate * interestPlusOnePowerPeriod
         val denominator = (interestPlusOnePowerPeriod - BigDecimal.ONE)
 
-        return (principal * (numerator / denominator)).setScale(4, HALF_EVEN)
+        return principal * (numerator / denominator)
     }
 
     private fun calculateSimulation(
@@ -52,10 +52,10 @@ class SimulateLoanUseCase {
         val installments = buildList {
             var currentPrincipal = principal
             for (index in 1..termInMonths) {
-                val interestAmount = (currentPrincipal * monthlyRate).setScale(4, HALF_EVEN)
-                val principalDeduction = (monthlyPayment - interestAmount).setScale(4, HALF_EVEN)
+                val interestAmount = currentPrincipal * monthlyRate
+                val principalDeduction = monthlyPayment - interestAmount
 
-                currentPrincipal = (currentPrincipal - principalDeduction).setScale(4, HALF_EVEN)
+                currentPrincipal -= principalDeduction
                 totalInterestAmount += interestAmount
 
                 add(
