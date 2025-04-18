@@ -2,16 +2,19 @@ package com.example.loan_calculator.application.usecases.simulation
 
 import com.example.loan_calculator.domain.simulation.Installment
 import com.example.loan_calculator.domain.simulation.Simulation
+import com.example.loan_calculator.domain.simulation.SimulationParams
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 
 @Service
 class SimulateFixedAmortizationLoanUseCase {
     fun perform(
-        principal: BigDecimal,
-        monthlyRate: BigDecimal,
-        termInMonths: Int
+        params: SimulationParams
     ): Simulation {
+        val (principal, yearlyInterestRate, termInMonths) = params
+
+        val monthlyRate = yearlyInterestRate.div(BigDecimal(12)).div(BigDecimal(100))
+
         val fixedAmortization = principal.div(termInMonths.toBigDecimal())
 
         return simulateFixedAmortizationLoan(
@@ -19,7 +22,7 @@ class SimulateFixedAmortizationLoanUseCase {
             monthlyRate = monthlyRate,
             fixedAmortization = fixedAmortization,
             termInMonths = termInMonths
-        )
+        ).copy(params = params)
     }
 
     private fun simulateFixedAmortizationLoan(
@@ -54,7 +57,7 @@ class SimulateFixedAmortizationLoanUseCase {
         return Simulation(
             totalPaymentAmount = totalPaymentAmount,
             totalInterestAmount = totalInterestAmount,
-            installments = installments
+            installments = installments,
         )
     }
 }

@@ -5,7 +5,6 @@ import com.example.loan_calculator.domain.simulation.LoanType.SAC
 import com.example.loan_calculator.domain.simulation.Simulation
 import com.example.loan_calculator.domain.simulation.SimulationParams
 import org.springframework.stereotype.Service
-import java.math.BigDecimal
 
 @Service
 class SimulateLoanUseCase(
@@ -13,24 +12,9 @@ class SimulateLoanUseCase(
     private val simulateFixedAmortizationLoanUseCase: SimulateFixedAmortizationLoanUseCase
 ) {
     fun perform(params: SimulationParams): Simulation {
-        val (principal, yearlyInterestRate, termInMonths, loanType) = params
-
-        val monthlyInterestRate = yearlyInterestRate.div(BigDecimal(12)).div(BigDecimal(100))
-
-        return when (loanType) {
-            PRICE -> simulateFixedRateLoanUseCase.perform(
-                principal = principal,
-                monthlyRate = monthlyInterestRate,
-                termInMonths = termInMonths
-            )
-
-            SAC -> simulateFixedAmortizationLoanUseCase.perform(
-                principal = principal,
-                monthlyRate = monthlyInterestRate,
-                termInMonths = termInMonths
-            )
+        return when (params.loanType) {
+            PRICE -> simulateFixedRateLoanUseCase.perform(params)
+            SAC -> simulateFixedAmortizationLoanUseCase.perform(params)
         }
-
     }
-
 }

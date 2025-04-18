@@ -2,6 +2,7 @@ package com.example.loan_calculator.application.usecases.simulation
 
 import com.example.loan_calculator.domain.simulation.Installment
 import com.example.loan_calculator.domain.simulation.Simulation
+import com.example.loan_calculator.domain.simulation.SimulationParams
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode.HALF_EVEN
@@ -9,15 +10,21 @@ import java.math.RoundingMode.HALF_EVEN
 @Service
 class SimulateFixedRateLoanUseCase {
     fun perform(
-        principal: BigDecimal,
-        monthlyRate: BigDecimal,
-        termInMonths: Int
+        params: SimulationParams
     ): Simulation {
+        val (principal, yearlyInterestRate, termInMonths) = params
+
+        val monthlyRate = yearlyInterestRate.div(BigDecimal(12)).div(BigDecimal(100))
+
         val monthlyInstallmentAmount =
             calculateFixedRateLoanInstallment(principal, monthlyRate, termInMonths)
 
-
-        return calculateFixedLoanSimulation(principal, monthlyRate, monthlyInstallmentAmount, termInMonths)
+        return calculateFixedLoanSimulation(
+            principal,
+            monthlyRate,
+            monthlyInstallmentAmount,
+            termInMonths
+        ).copy(params = params)
     }
 
     private fun calculateFixedRateLoanInstallment(
@@ -63,7 +70,7 @@ class SimulateFixedRateLoanUseCase {
         return Simulation(
             totalPaymentAmount = totalPaymentAmount,
             totalInterestAmount = totalInterestAmount,
-            installments = installments
+            installments = installments,
         )
     }
 }
