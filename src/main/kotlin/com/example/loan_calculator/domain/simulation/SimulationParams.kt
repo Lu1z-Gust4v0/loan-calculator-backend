@@ -5,7 +5,7 @@ import java.math.BigDecimal
 
 data class SimulationParams(
     val principal: BigDecimal,
-    val interestRate: BigDecimal,
-    val termType: TermType,
-    val term: Int,
+    val yearlyInterestRate: BigDecimal,
+    val termInMonths: Int,
+    val loanType: LoanType
 )
