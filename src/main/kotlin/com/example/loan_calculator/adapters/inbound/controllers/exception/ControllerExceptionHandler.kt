@@ -1,5 +1,6 @@
 package com.example.loan_calculator.adapters.inbound.controllers.exception
 
+import jakarta.validation.ConstraintViolationException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -29,6 +30,23 @@ class ControllerExceptionHandler : ResponseEntityExceptionHandler() {
 
         logError(ex, detail = detail)
         return ResponseEntity(ErrorResponse(), HttpStatus.INTERNAL_SERVER_ERROR)
+    }
+
+    @ExceptionHandler(ConstraintViolationException::class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    fun onConstraintValidationException(
+        ex: ConstraintViolationException,
+    ): ErrorResponse {
+        val errors = ex.constraintViolations.map {
+            ErrorDetailResponse(
+                error = "Invalid property!",
+                message = it.message,
+                detail = it.propertyPath.toString()
+            )
+        }
+
+        return ErrorResponse("Bad request!", errors)
     }
 
     @ExceptionHandler(IllegalArgumentException::class)
