@@ -19,18 +19,6 @@ class SimulateIncreasingAmortizationLoanUseCase {
         return calculateIncreasingAmortizationLoan(principal, monthlyRate, termInMonths)
     }
 
-    private fun calculateCurrentInstallment(
-        principal: BigDecimal,
-        monthlyRate: BigDecimal,
-        termInMonths: Int,
-    ): BigDecimal {
-        val interestPlusOnePowerPeriod = (BigDecimal.ONE + monthlyRate).pow(termInMonths)
-        val numerator = monthlyRate * interestPlusOnePowerPeriod
-        val denominator = (interestPlusOnePowerPeriod - BigDecimal.ONE)
-
-        return principal * (numerator / denominator)
-    }
-
     private fun calculateIncreasingAmortizationLoan(
         principal: BigDecimal,
         monthlyRate: BigDecimal,
@@ -38,37 +26,36 @@ class SimulateIncreasingAmortizationLoanUseCase {
     ): Simulation {
         var totalPaymentAmount = BigDecimal.ZERO
         var totalInterestAmount = BigDecimal.ZERO
+        var currentMonthlyPayment = BigDecimal.ZERO
 
         val installments = buildList {
             var currentPrincipal = principal
-            var currentMonthlyPayment = calculateCurrentInstallment(
-                principal,
-                monthlyRate,
-                termInMonths
-            )
             for (index in 1..termInMonths) {
-                if (index % 12 == 0 && index != termInMonths) {
-                    currentMonthlyPayment = calculateCurrentInstallment(
+                if (index % 12 == 1) {
+                    currentMonthlyPayment = calculateCurrentMonthlyPayment(
                         currentPrincipal,
                         monthlyRate,
-                        termInMonths - index
+                        termInMonths - index + 1
                     )
                 }
 
                 val interestAmount = currentPrincipal * monthlyRate
-                val installmentAmount = currentMonthlyPayment + interestAmount
                 val principalDeduction = currentMonthlyPayment - interestAmount
+                val realDeduction =
+                    if (principalDeduction < currentPrincipal) principalDeduction else currentPrincipal
+                val realPaymentAmount =
+                    if (principalDeduction < currentPrincipal) currentMonthlyPayment else currentPrincipal + interestAmount
 
-                currentPrincipal -= principalDeduction
+                totalPaymentAmount += realPaymentAmount
+                currentPrincipal -= realDeduction
                 totalInterestAmount += interestAmount
-                totalPaymentAmount += installmentAmount
 
                 add(
                     Installment(
                         index = index,
-                        paymentAmount = installmentAmount,
+                        paymentAmount = realPaymentAmount,
                         interestAmount = interestAmount,
-                        principalDeduction = principalDeduction,
+                        principalDeduction = realDeduction,
                         principalBalance = currentPrincipal
                     )
                 )
@@ -81,4 +68,10 @@ class SimulateIncreasingAmortizationLoanUseCase {
             installments = installments,
         )
     }
+
+    private fun calculateCurrentMonthlyPayment(
+        principal: BigDecimal,
+        monthlyRate: BigDecimal,
+        termInMonths: Int,
+    ) = principal.div(termInMonths.toBigDecimal()) + principal.times(monthlyRate)
 }
